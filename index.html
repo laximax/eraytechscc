@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ErayTechs Dashboard</title>
+    <!-- CSS Linki (Cache Busting ?v=1.2) -->
+    <link rel="stylesheet" href="css/styles.css?v=1.2">
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <div class="search-box">
+                <input type="text" id="search" placeholder="Efektlerde ara...">
+            </div>
+            <div style="display:flex; gap:5px; margin-left:10px;">
+                <button id="btnRefresh" class="btn-icon" title="Yenile">↻</button>
+                <button id="btnNewFolder" class="btn-icon" title="Klasör Ekle">📁+</button>
+                <button id="btnSetDir" class="btn-icon" title="Kütüphane">⚙️</button>
+            </div>
+        </div>
+        <div class="content">
+            <div class="sidebar" id="sidebar"></div>
+            <div class="grid" id="grid"></div>
+        </div>
+    </div>
+
+    <!-- SAĞ TIK MENÜLERİ -->
+    <div id="fileCtx" class="context-menu">
+        <div class="menu-opt" id="f_rename">✏️ Yeniden Adlandır</div>
+        <div class="menu-opt" id="f_show">📂 Klasörde Göster</div>
+        <div class="divider"></div>
+        <div class="menu-opt" id="f_delete" style="color:#ff6b6b">🗑️ Sil</div>
+    </div>
+
+    <div id="folderCtx" class="context-menu">
+        <div class="menu-opt" id="d_rename">✏️ Klasörü Adlandır</div>
+        <div class="divider"></div>
+        <div class="menu-opt" id="d_delete" style="color:#ff6b6b">🗑️ Klasörü Sil</div>
+    </div>
+
+    <script src="js/CSInterface.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

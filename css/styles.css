@@ -1,0 +1,190 @@
+/* --- FILM IMPACT TARZI MODERN ARAYÜZ --- */
+:root {
+    --bg-app: #141414;      /* Koyu Arka Plan */
+    --bg-sidebar: #1b1b1b;  /* Yan Menü */
+    --bg-header: #1a1a1a;
+    --card-bg: #000000;     /* Kart İçi */
+    --text-main: #e0e0e0;
+    --text-muted: #777777;
+    --accent: #3498db;      /* Mavi Vurgu */
+    --border: #2a2a2a;
+    --radius: 6px;
+}
+
+* { box-sizing: border-box; user-select: none; }
+
+body {
+    margin: 0; padding: 0;
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    font-family: 'Segoe UI', sans-serif;
+    font-size: 13px;
+    overflow: hidden;
+}
+
+.app { display: flex; flex-direction: column; height: 100vh; }
+
+/* HEADER */
+.header {
+    height: 50px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 15px;
+    gap: 10px;
+}
+
+.search-box {
+    flex-grow: 1;
+    position: relative;
+}
+
+input {
+    width: 100%;
+    background: #000;
+    border: 1px solid #333;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 4px;
+    outline: none;
+}
+input:focus { border-color: var(--accent); }
+
+button {
+    background: transparent;
+    border: 1px solid #333;
+    color: #ccc;
+    padding: 7px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+button:hover { background: #333; color: white; }
+
+/* CONTENT */
+.content { display: flex; flex-grow: 1; overflow: hidden; }
+
+/* SIDEBAR (Sade Liste) */
+.sidebar {
+    width: 200px;
+    min-width: 200px;
+    background: var(--bg-sidebar);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    padding: 15px 0;
+    overflow-y: auto;
+}
+
+.folder-group-title {
+    padding: 5px 20px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #555;
+    text-transform: uppercase;
+    margin-top: 10px;
+}
+
+.folder-item {
+    padding: 8px 20px;
+    cursor: pointer;
+    color: #999;
+    font-size: 13px;
+    transition: 0.1s;
+    border-left: 3px solid transparent;
+}
+.folder-item:hover { color: white; background: rgba(255,255,255,0.03); }
+.folder-item.active { 
+    color: white; 
+    font-weight: 600;
+    background: rgba(52, 152, 219, 0.1); 
+    border-left-color: var(--accent); 
+}
+.folder-item.drag-target { background: rgba(52, 152, 219, 0.3); }
+
+/* GRID (Geniş Sinematik Kartlar) */
+.grid {
+    flex-grow: 1;
+    padding: 20px;
+    display: grid;
+    /* Film Impact gibi geniş kartlar için */
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    grid-auto-rows: max-content;
+    gap: 20px;
+    overflow-y: auto;
+    align-content: flex-start;
+}
+
+.card {
+    background: transparent;
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    cursor: grab;
+    transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-4px); }
+.card:active { cursor: grabbing; }
+
+/* Önizleme Alanı */
+.preview {
+    width: 100%;
+    aspect-ratio: 16/9; /* Geniş ekran oranı */
+    background: #000;
+    border-radius: var(--radius);
+    border: 1px solid #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    position: relative;
+}
+.preview img, .preview video { width: 100%; height: 100%; object-fit: cover; }
+
+/* Hover efektleri */
+.card:hover .preview { border-color: #666; }
+
+.title {
+    padding: 8px 0;
+    font-size: 12px;
+    color: #ccc;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* İkonlar */
+.icon-type { font-size: 32px; color: #555; }
+.preset-tag { position: absolute; bottom: 5px; right: 5px; background: var(--accent); color: white; font-size: 9px; padding: 2px 4px; border-radius: 3px; }
+
+/* Yıldız */
+.fav-star {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    color: rgba(255,255,255,0.2);
+    font-size: 16px;
+    z-index: 10;
+    cursor: pointer;
+    text-shadow: 0 1px 3px black;
+}
+.fav-star:hover { color: white; transform: scale(1.2); }
+.fav-star.active { color: #f1c40f; opacity: 1; }
+
+/* Sağ Tık Menüsü */
+.context-menu {
+    display: none; position: fixed; z-index: 9999;
+    background: #252525; border: 1px solid #444;
+    width: 150px; box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+    border-radius: 4px;
+}
+.menu-opt { padding: 8px 12px; cursor: pointer; color: #ddd; }
+.menu-opt:hover { background: var(--accent); color: white; }
+.divider { height: 1px; background: #444; margin: 2px 0; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-app); }
+::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
