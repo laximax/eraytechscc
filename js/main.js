@@ -3,6 +3,10 @@ const path = require('path');
 const csInterface = new CSInterface();
 const { exec } = require('child_process');
 
+const VIDEO_EXTS = ['.mp4', '.mov', '.avi', '.mkv'];
+const IMAGE_EXTS = ['.png', '.jpg', '.jpeg', '.gif'];
+const AUDIO_EXTS = ['.wav', '.mp3', '.m4a', '.aac'];
+const TEXT_EXTS = ['.txt'];
 // STATE
 let rootPath = localStorage.getItem('rootPath') || "C:/Eraytechscc";
 let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
@@ -76,12 +80,15 @@ function scanRecursive(dir, list=[]) {
                 
                 let type = null;
                 
-                // --- DESTEKLENEN TÜRLER (M4A ve PRESET EKLENDİ) ---
+                  // --- DESTEKLENEN TÜRLER (M4A, MOV, PRESET, FFX, TEXT) ---
+                if (ext === '.mogrt') type = 'mogrt';
                 if (ext === '.mogrt') type = 'mogrt';
                 else if (ext === '.prfpset') type = 'preset'; // Preset desteği
-                else if (['.mp4','.mov','.avi','.mkv'].includes(ext)) type = 'video';
-                else if (['.png','.jpg','.jpeg','.gif'].includes(ext)) type = 'image';
-                else if (['.wav','.mp3','.m4a','.aac'].includes(ext)) type = 'audio'; // M4A desteği
+                else if (ext === '.ffx') type = 'ffx';
+                else if (VIDEO_EXTS.includes(ext)) type = 'video';
+                else if (IMAGE_EXTS.includes(ext)) type = 'image';
+                else if (AUDIO_EXTS.includes(ext)) type = 'audio'; // M4A desteği
+                else if (TEXT_EXTS.includes(ext)) type = 'text';
 
                 if (type) {
                     list.push({
@@ -198,39 +205,100 @@ function renderGrid(filterText = '') {
 
         // --- PREVIEW PATH FIX (file:/// + encodeURI) ---
         // Windows yollarındaki boşluklar ve özel karakterler için bu şart!
-        const safePath = "file:///" + encodeURI(f.path.replace(/\\/g, '/')); 
+        const safePath = "file:///" + encodeURI(f.path.replace(/\\/g, '/'));
+        const preview = document.createElement('div');
+        preview.className = 'preview';
+        const badges = document.createElement('div');
+        badges.className = 'badge-row';
 
-        let media = '';
+        
         if (f.type === 'image') {
-            media = `<img src="${safePath}">`;
+           const img = document.createElement('img');
+            img.dataset.src = safePath;
+            img.src = safePath;
+            img.alt = f.name;
+            preview.appendChild(img);
         }
         else if (f.type === 'video' || f.type === 'mogrt') {
              const mp4Prev = f.path.replace('.mogrt', '.mp4');
-             // Video varsa oynat, yoksa ikon göster
-             const src = fs.existsSync(mp4Prev) ? ("file:///" + encodeURI(mp4Prev.replace(/\\/g, '/'))) : (f.type === 'video' ? safePath : '');
-             if(src) media = `<video src="${src}" loop muted></video>`;
-             else media = '<div class="icon-type">🎬</div>';
+            const src = fs.existsSync(mp4Prev) ? ("file:///" + encodeURI(mp4Prev.replace(/\\/g, '/'))) : (f.type === 'video' ? safePath : '');
+
+            if (src) {
+                const video = document.createElement('video');
+                video.loop = true;
+                video.muted = true;
+                video.playsInline = true;
+                video.preload = 'metadata';
+                video.dataset.src = src;
+                video.src = src;
+                const source = document.createElement('source');
+                source.dataset.src = src;
+                source.src = src;
+                source.type = getVideoMimeForPath(src);
+                video.appendChild(source);
+                preview.appendChild(video);
+            } else {
+                const icon = document.createElement('div');
+                icon.className = 'icon-type';
+                icon.textContent = '🎬';
+                preview.appendChild(icon);
+            }
+
+            const badge = document.createElement('div');
+            badge.className = 'asset-badge';
+            badge.textContent = f.type === 'mogrt' ? 'MOGRT' : 'VIDEO';
+            badges.appendChild(badge);
         }
         else if (f.type === 'audio') {
-            media = '<div class="icon-type">🎵</div>';
+          const icon = document.createElement('div');
+            icon.className = 'icon-type';
+            icon.textContent = '🎵';
+            preview.appendChild(icon);
+            const badge = document.createElement('div');
+            badge.className = 'asset-badge';
+            badge.textContent = 'AUDIO';
+            badges.appendChild(badge);
         }
-        else if (f.type === 'preset') {
-            media = '<div class="icon-type" style="color:#3498db">FX</div><div class="preset-tag">PRESET</div>';
+        else if (f.type === 'preset' || f.type === 'ffx') {
+            const icon = document.createElement('div');
+            icon.className = 'icon-type';
+            icon.style.color = '#3498db';
+            icon.textContent = 'FX';
+            preview.appendChild(icon);
+            const badge = document.createElement('div');
+            badge.className = 'asset-badge';
+            badge.textContent = f.type === 'ffx' ? 'FFX' : 'PRESET';
+            badges.appendChild(badge);
+        }
+        else if (f.type === 'text') {
+            const box = document.createElement('div');
+            box.className = 'text-preview';
+            box.textContent = getTextPreviewSnippet(f.path);
+            preview.appendChild(box);
+            const badge = document.createElement('div');
+            badge.className = 'asset-badge';
+            badge.textContent = 'TEXT';
+            badges.appendChild(badge);
         }
 
         const isFav = favorites.includes(f.path);
-        el.innerHTML = `
-            <div class="fav-star ${isFav?'active':''}">★</div>
-            <div class="preview">${media}</div>
-            <div class="title">${f.name}</div>
-        `;
-
-        el.querySelector('.fav-star').onclick = (e) => {
+        const favStar = document.createElement('div');
+        favStar.className = `fav-star ${isFav ? 'active' : ''}`;
+        favStar.textContent = '★';
+        favStar.onclick = (e) => {
             e.stopPropagation();
             toggleFav(f.path);
         };
 
-        // --- TIMELINE'A SÜRÜKLEME FIX ---
+       const title = document.createElement('div');
+        title.className = 'title';
+        title.textContent = f.name;
+
+        preview.appendChild(badges);
+        el.appendChild(favStar);
+        el.appendChild(preview);
+        el.appendChild(title);
+
         el.addEventListener('dragstart', (e) => {
             draggedData = { type: 'file', path: f.path };
             
@@ -247,33 +315,19 @@ function renderGrid(filterText = '') {
         });
 
         el.onclick = () => {
-            if (f.type === 'mogrt') csInterface.evalScript(`insertMogrt("${f.path}")`);
-            else if (f.type === 'preset') csInterface.evalScript(`importPreset("${f.path}")`);
-            else csInterface.evalScript(`importMediaToTimeline("${f.path}")`);
+            if (f.type === 'mogrt') csInterface.evalScript(`insertMogrt(\"${f.path}\")`);
+            else if (f.type === 'preset') csInterface.evalScript(`importPreset(\"${f.path}\")`);
+            else if (f.type === 'ffx') csInterface.evalScript(`importAEPreset(\"${f.path}\")`);
+            else if (f.type === 'text') csInterface.evalScript(`insertTextTemplate(\"${f.path}\")`);
+            else csInterface.evalScript(`importMediaToTimeline(\"${f.path}\")`);
         };
 
-        // --- HOVER EFEKTLERİ ---
-        el.addEventListener('mouseenter', () => { 
-            // Video
-            const v = el.querySelector('video'); 
-            if(v) v.play();
-
-            // Ses (Global player)
-            if(f.type === 'audio') {
-                globalAudio.src = safePath;
-                globalAudio.volume = 0.5;
-                globalAudio.play().catch(e => {});
-            }
+         el.addEventListener('mouseenter', () => {
+            activatePreview(el, f, safePath);
         });
 
-        el.addEventListener('mouseleave', () => { 
-            const v = el.querySelector('video'); 
-            if(v) { v.pause(); v.currentTime=0; }
-            
-            if(f.type === 'audio') {
-                globalAudio.pause();
-                globalAudio.currentTime = 0;
-            }
+         el.addEventListener('mouseleave', () => {
+            deactivatePreview(el, f);
         });
 
         el.addEventListener('contextmenu', (e) => {
@@ -284,6 +338,56 @@ function renderGrid(filterText = '') {
 
         grid.appendChild(el);
     });
+}
+
+function activatePreview(el, file, safePath) {
+    const img = el.querySelector('img');
+    if (img && !img.src && img.dataset.src) {
+        img.src = img.dataset.src;
+    }
+
+    const video = el.querySelector('video');
+    if (video) {
+        const source = video.querySelector('source');
+        if (source && source.dataset.src && !source.src) source.src = source.dataset.src;
+        if (!video.src && video.dataset.src) video.src = video.dataset.src;
+        video.currentTime = 0;
+        video.load();
+        video.play().catch(() => {});
+    }
+
+    if (file.type === 'audio') {
+        globalAudio.src = safePath;
+        globalAudio.volume = 0.5;
+        globalAudio.play().catch(() => {});
+    }
+}
+
+function deactivatePreview(el, file) {
+    const video = el.querySelector('video');
+    if (video) { video.pause(); video.currentTime = 0; }
+
+    if (file.type === 'audio') {
+        globalAudio.pause();
+        globalAudio.currentTime = 0;
+    }
+}
+
+function getVideoMimeForPath(p) {
+    const ext = path.extname(p).toLowerCase();
+    if (ext === '.mov') return 'video/quicktime';
+    if (ext === '.mkv') return 'video/x-matroska';
+    if (ext === '.avi') return 'video/x-msvideo';
+    return 'video/mp4';
+}
+
+function getTextPreviewSnippet(p) {
+    try {
+        const raw = fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+        return raw.slice(0, 140) + (raw.length > 140 ? '…' : '');
+    } catch (e) {
+        return 'Metin önizlemesi yüklenemedi';
+    }
 }
 
 // --- OPERATIONS ---

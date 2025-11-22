@@ -140,6 +140,9 @@ button:hover { background: #333; color: white; }
     position: relative;
 }
 .preview img, .preview video { width: 100%; height: 100%; object-fit: cover; }
+.badge-row { position: absolute; bottom: 6px; left: 6px; display: flex; gap: 4px; flex-wrap: wrap; }
+.asset-badge { background: rgba(0,0,0,0.65); color: white; border: 1px solid rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 4px; font-size: 10px; letter-spacing: 0.5px; }
+.text-preview { width: 100%; height: 100%; padding: 10px; color: #eee; font-size: 12px; overflow: hidden; text-align: left; line-height: 1.4; background: linear-gradient(135deg, rgba(52, 152, 219,0.15), rgba(0,0,0,0.4)); }
 
 /* Hover efektleri */
 .card:hover .preview { border-color: #666; }
